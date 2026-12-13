@@ -1,0 +1,7 @@
+{
+  "signup_credits": 5,
+  "max_concurrent_matches": 0,
+  "match_idle_timeout": 15.0,
+  "match_search_timeout": 28.0,
+  "token_cache_ttl": 21600
+}

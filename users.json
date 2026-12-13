@@ -1,0 +1,23 @@
+{
+  "ashamoni": {
+    "password": "ba28e715bb87f8126262007fd9651d3cae6a60faa48ccf8b62124b0fb7f6e01b",
+    "is_admin": false,
+    "credits": 40020,
+    "guilds": [],
+    "created": 1797191280.9867592
+  },
+  "frr": {
+    "password": "03ac674216f3e15c761ee1a5e255f067953623c8b388b4459e13f978d7c846f4",
+    "is_admin": false,
+    "credits": 5,
+    "guilds": [],
+    "created": 1797196252.1935048
+  },
+  "freefire": {
+    "password": "c5e5ea769d73fcd23cd4dc24b0a5c142568bb98dfea8c0286e8c67c3960445ac",
+    "is_admin": false,
+    "credits": 5,
+    "guilds": [],
+    "created": 1797196278.9728615
+  }
+}
