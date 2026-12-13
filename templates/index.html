@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ASHAMONI GLORY — Live Console</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&family=JetBrains+Mono:wght@500;700;800&family=Orbitron:wght@700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:Inter,sans-serif}
+body{
+  min-height:100vh;color:#eef2ff;padding:20px;
+  background:radial-gradient(ellipse at 15% 10%,rgba(56,189,248,.22),transparent 55%),radial-gradient(ellipse at 85% 15%,rgba(168,85,247,.20),transparent 55%),linear-gradient(145deg,#06070f,#0b0e1c 55%,#06070f);
+}
+.wrap{max-width:1080px;margin:0 auto}
+.bar{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+  padding:14px 18px;border-radius:16px;margin-bottom:16px;
+  background:rgba(16,20,42,.85);border:1px solid rgba(160,175,255,.2);
+}
+.brand{display:flex;align-items:center;gap:10px;font-family:Orbitron,sans-serif;font-weight:900;letter-spacing:1.2px}
+.brand img{width:34px;height:34px;border-radius:10px;object-fit:contain;background:#06070f}
+.links{display:flex;gap:8px;flex-wrap:wrap}
+.btn{
+  padding:9px 14px;border-radius:10px;text-decoration:none;font-size:12px;font-weight:800;
+  color:#eef2ff;background:rgba(124,131,255,.16);border:1px solid rgba(160,175,255,.26);
+  display:inline-flex;align-items:center;gap:6px;cursor:pointer;
+}
+.btn.gold{background:linear-gradient(120deg,#7dd3fc,#c4b5fd,#f0abfc);color:#06070f;border:0}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:16px}
+.kpi{padding:16px;border-radius:14px;background:rgba(16,20,42,.82);border:1px solid rgba(160,175,255,.16)}
+.kpi .l{font-size:10px;text-transform:uppercase;letter-spacing:1px;color:#8b93c9;font-weight:800}
+.kpi .v{font:900 22px JetBrains Mono,monospace;color:#7dd3fc;margin-top:6px}
+.panel{padding:16px;border-radius:16px;background:rgba(10,13,28,.9);border:1px solid rgba(160,175,255,.18)}
+.panel-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;font-size:12px;font-weight:800;color:#c4b5fd}
+.logs{
+  max-height:440px;overflow-y:auto;font:500 12px/1.55 JetBrains Mono,monospace;
+  background:#06070f;border:1px solid rgba(160,175,255,.14);border-radius:12px;padding:12px;
+}
+.log-line{padding:4px 0;border-bottom:1px solid rgba(160,175,255,.06);color:#dce3ff}
+.log-line .t{color:#6b74b8;margin-right:8px}
+@media(max-width:700px){.kpis{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="bar">
+    <div class="brand"><img src="/assets/logo.png" alt="ASHAMONI"><span>ASHAMONI LIVE CONSOLE</span></div>
+    <div class="links">
+      <a class="btn gold" href="/dashboard"><i class="fa-solid fa-rocket"></i>ASHAMONI Dashboard</a>
+      <a class="btn" href="/admin-panel"><i class="fa-solid fa-shield-halved"></i>ASHAMONI Admin (PW: ASHAMONI)</a>
+    </div>
+  </div>
+  <div class="kpis">
+    <div class="kpi"><div class="l">Brand</div><div class="v">ASHAMONI</div></div>
+    <div class="kpi"><div class="l">Online Bots</div><div class="v" id="c-bots">0</div></div>
+    <div class="kpi"><div class="l">Active Matches</div><div class="v" id="c-matches">0</div></div>
+    <div class="kpi"><div class="l">Total Glory</div><div class="v" id="c-glory">0</div></div>
+  </div>
+  <div class="panel">
+    <div class="panel-h"><span><i class="fa-solid fa-terminal"></i> ASHAMONI Real-Time Stream</span><span id="c-sync">Live</span></div>
+    <div class="logs" id="c-logs">Loading ASHAMONI live console...</div>
+  </div>
+</div>
+<script>
+const ASHAMONI_BRAND = "ASHAMONI";
+function esc(s){return String(s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}
+async function pollConsole(){
+  try{
+    const r = await fetch("/api/stats");
+    if(!r.ok) return;
+    const d = await r.json();
+    const accs = d.accounts || [];
+    const online = accs.filter(a => !a.is_paused && String(a.status||"").toUpperCase() !== "OFFLINE").length;
+    document.getElementById("c-bots").innerText = `${online}/${accs.length}`;
+    document.getElementById("c-matches").innerText = d.active_matches || 0;
+    document.getElementById("c-glory").innerText = Number(d.total_glory || 0).toLocaleString();
+    const logs = (d.logs || []).slice(-80).reverse();
+    document.getElementById("c-logs").innerHTML = logs.length
+      ? logs.map(x => `<div class="log-line"><span class="t">[${esc(x.time||"")}] [${ASHAMONI_BRAND}]</span>${esc(x.message||"")}</div>`).join("")
+      : `<div class="log-line">Waiting for ${ASHAMONI_BRAND} real-time events...</div>`;
+    document.getElementById("c-sync").innerText = "Synced " + new Date().toLocaleTimeString();
+  }catch(_){}
+}
+pollConsole();
+setInterval(pollConsole, 2500);
+window.addEventListener("storage", e => { if(e.key === "ASHAMONI_REALTIME_SYNC") pollConsole(); });
+document.addEventListener("visibilitychange", () => { if(document.visibilityState === "visible") pollConsole(); });
+</script>
+</body>
+</html>
